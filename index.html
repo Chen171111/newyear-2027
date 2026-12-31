@@ -1204,7 +1204,7 @@
     this.realReady = false;
     this.bgmEl = null;
     this.bgmFadeTimer = null;
-    this.bgmTargetVol = 0.82;
+    this.bgmTargetVol = 1.0;
   }
 
   AudioKit.prototype.getBgmEl = function () {
@@ -1514,12 +1514,12 @@
     }
   };
 
-  // 真实礼花发射：优先播放真实实录 MP3 原声，未就绪时自动回退物理合成（音量已降 50% 以配合背景音乐）
+  // 真实礼花发射：优先播放真实实录 MP3 原声，未就绪时自动回退物理合成（音量已降至原始 10%，作为背景氛围不压音乐）
   AudioKit.prototype.playLaunch = function (xRatio) {
     if (!this.enabled || document.hidden) return;
     var ctx = this.ensure();
     if (!ctx) return;
-    if (this.playRealSample(this.realBuffers.lift, 0.29, 0.92, 1.10, xRatio, 0, 0.08)) {
+    if (this.playRealSample(this.realBuffers.lift, 0.058, 0.92, 1.10, xRatio, 0, 0.08)) {
       return;
     }
     if (!this.pinkBuffer) return;
@@ -1537,7 +1537,7 @@
       tLp.frequency.exponentialRampToValueAtTime(52, now + 0.11);
       var tGain = ctx.createGain();
       tGain.gain.setValueAtTime(0.0001, now);
-      tGain.gain.exponentialRampToValueAtTime(0.16, now + 0.008);
+      tGain.gain.exponentialRampToValueAtTime(0.032, now + 0.008);
       tGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
       thump.connect(tLp);
       tLp.connect(tGain);
@@ -1556,7 +1556,7 @@
       wBp.frequency.exponentialRampToValueAtTime(580, now + 0.48);
       var wGain = ctx.createGain();
       wGain.gain.setValueAtTime(0.0001, now);
-      wGain.gain.exponentialRampToValueAtTime(0.048, now + 0.06);
+      wGain.gain.exponentialRampToValueAtTime(0.010, now + 0.06);
       wGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.49);
       whoosh.connect(wBp);
       wBp.connect(wGain);
@@ -1565,7 +1565,7 @@
     } catch (e) {}
   };
 
-  // 真实高空烟花爆炸：优先播放真实实录 MP3 原声（爆炸 + 锦冠噼啪），未就绪时回退物理合成（音量已降 50% 以配合背景音乐）
+  // 真实高空烟花爆炸：优先播放真实实录 MP3 原声（爆炸 + 锦冠噼啪），未就绪时回退物理合成（音量已降至原始 10%，不盖过音乐）
   AudioKit.prototype.playBurst = function (scale, xRatio) {
     if (!this.enabled || document.hidden) return;
     var ctx = this.ensure();
@@ -1575,10 +1575,10 @@
     var burstPool = isBig
       ? (this.realBuffers.burst.length ? this.realBuffers.burst : this.realBuffers.burstSmall)
       : (this.realBuffers.burstSmall.length ? this.realBuffers.burstSmall : this.realBuffers.burst);
-    if (this.playRealSample(burstPool, 0.44 * Math.min(1.2, s), 0.88, 1.12, xRatio, 0, 0.14)) {
+    if (this.playRealSample(burstPool, 0.088 * Math.min(1.2, s), 0.88, 1.12, xRatio, 0, 0.14)) {
       if (this.realBuffers.crackle.length && Math.random() < (isBig ? 0.95 : 0.72)) {
         var crackleDelay = 0.16 + Math.random() * 0.11;
-        this.playRealSample(this.realBuffers.crackle, 0.31 * Math.min(1.15, s), 0.90, 1.12, xRatio, crackleDelay, 0.18);
+        this.playRealSample(this.realBuffers.crackle, 0.062 * Math.min(1.15, s), 0.90, 1.12, xRatio, crackleDelay, 0.18);
       }
       return;
     }
@@ -1598,7 +1598,7 @@
       cShaper.curve = this.shaperCurve;
       var cGain = ctx.createGain();
       cGain.gain.setValueAtTime(0.0001, now);
-      cGain.gain.exponentialRampToValueAtTime(0.12 * Math.min(1.2, s), now + 0.003);
+      cGain.gain.exponentialRampToValueAtTime(0.024 * Math.min(1.2, s), now + 0.003);
       cGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
       crack.connect(cBp);
       cBp.connect(cShaper);
@@ -1617,8 +1617,8 @@
       bLp.frequency.exponentialRampToValueAtTime(65, now + 1.15 * s);
       var bGain = ctx.createGain();
       bGain.gain.setValueAtTime(0.0001, now);
-      bGain.gain.exponentialRampToValueAtTime(0.28 * Math.min(1.25, s), now + 0.012);
-      bGain.gain.exponentialRampToValueAtTime(0.07 * Math.min(1.2, s), now + 0.24 * s);
+      bGain.gain.exponentialRampToValueAtTime(0.056 * Math.min(1.25, s), now + 0.012);
+      bGain.gain.exponentialRampToValueAtTime(0.014 * Math.min(1.2, s), now + 0.24 * s);
       bGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.42 * s);
       boom.connect(bLp);
       bLp.connect(bGain);
@@ -1632,7 +1632,7 @@
       sub.frequency.setValueAtTime(72, now);
       sub.frequency.exponentialRampToValueAtTime(26, now + 0.24);
       sGain.gain.setValueAtTime(0.0001, now);
-      sGain.gain.exponentialRampToValueAtTime(0.095 * Math.min(1.2, s), now + 0.006);
+      sGain.gain.exponentialRampToValueAtTime(0.019 * Math.min(1.2, s), now + 0.006);
       sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
       sub.connect(sGain);
       this.connectWithPan(sGain, xRatio, 0.25);
@@ -1653,7 +1653,7 @@
         var crGain = ctx.createGain();
         var crStart = now + 0.14 + Math.random() * 0.08;
         crGain.gain.setValueAtTime(0.0001, crStart);
-        crGain.gain.exponentialRampToValueAtTime(0.11 * Math.min(1.15, s), crStart + 0.06);
+        crGain.gain.exponentialRampToValueAtTime(0.022 * Math.min(1.15, s), crStart + 0.06);
         crGain.gain.exponentialRampToValueAtTime(0.0001, crStart + 1.5);
         crSrc.connect(crHp);
         crHp.connect(crShaper);
@@ -1678,7 +1678,7 @@
       o.frequency.setValueAtTime(freq * 0.88, now);
       o.frequency.exponentialRampToValueAtTime(freq, now + 0.045);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.022, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.015, now + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
       o.connect(g);
       g.connect(this.masterGain);
